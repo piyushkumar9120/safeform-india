@@ -1,69 +1,93 @@
-import Image from "next/image";
+import Link from "next/link";
+import { ImageIcon, FileText, FileSearch, ShieldAlert, ArrowRight, CheckCircle2 } from "lucide-react";
 
-export default function Home() {
+const tools = [
+  {
+    title: "Exam Photo & Signature Kit",
+    desc: "Exact-KB target compressor (20KB/50KB), SSC/UPSC/NEET/AKTU presets, plus Name/Date & Signature joiner.",
+    href: "/tools/exam-photo-resizer/ssc-cgl",
+    badge: "Ready",
+    icon: ImageIcon,
+  },
+  {
+    title: "Client-Side PDF Kit",
+    desc: "Merge, split, and compress PDFs to an exact KB target without uploading files to any server.",
+    href: "/tools/pdf-target-kb",
+    badge: "Phase 2",
+    icon: FileText,
+  },
+  {
+    title: "Instant ATS & Resume Check",
+    desc: "Instant JD vs. Resume keyword gap and 1-page spacing/readability check with no login required.",
+    href: "/tools/resume-ats-check",
+    badge: "Phase 3",
+    icon: FileSearch,
+  },
+  {
+    title: "Scam & Verification Guard",
+    desc: "Suspicious URL analyzer, homoglyph check, and fake captcha/paste-hijack detector.",
+    href: "/tools/scam-link-check",
+    badge: "Phase 4",
+    icon: ShieldAlert,
+  },
+];
+
+export default function HomePage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <div className="space-y-10">
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
+        <div className="max-w-3xl space-y-4">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            Zero Server Storage • Zero Dark Patterns
+          </span>
+          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+            Privacy-First Indian Exam Form, PDF &amp; Scam-Safety Hub
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-base text-slate-600 sm:text-lg">
+            Prepare exact-KB exam photos &amp; signatures, merge or compress PDFs, check ATS resume
+            fit, and inspect suspicious verification links — without ever uploading personal data.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </section>
+
+      <section className="grid gap-5 sm:grid-cols-2">
+        {tools.map((tool) => {
+          const Icon = tool.icon;
+          const isReady = tool.badge === "Ready";
+          return (
+            <Link
+              key={tool.title}
+              href={tool.href}
+              className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-emerald-400 hover:shadow-md"
+            >
+              <div>
+                <div className="mb-4 flex items-center justify-between">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+                    <Icon className="h-6 w-6" />
+                  </div>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                      isReady
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    {tool.badge}
+                  </span>
+                </div>
+                <h2 className="text-lg font-bold text-slate-900 group-hover:text-emerald-700">
+                  {tool.title}
+                </h2>
+                <p className="mt-2 text-sm text-slate-600">{tool.desc}</p>
+              </div>
+              <div className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-emerald-700">
+                Open Tool <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+              </div>
+            </Link>
+          );
+        })}
+      </section>
     </div>
   );
 }
