@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Send, Star, CheckCircle2, Copy } from "lucide-react";
+import { Send, Star, CheckCircle2, Copy, AlertTriangle } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/siteConfig";
 
 interface Props {
@@ -14,7 +14,11 @@ export function FeedbackClient({ mode }: Props) {
   const [topic, setTopic] = useState(mode === "feedback" ? "Exam Photo Kit" : "General Question");
   const [rating, setRating] = useState(5);
   const [message, setMessage] = useState("");
+  const [botcheck, setBotcheck] = useState(false);
+
+  const [sending, setSending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
   const formattedBody =
@@ -22,13 +26,66 @@ export function FeedbackClient({ mode }: Props) {
       ? `Name: ${name || "Anonymous"}\nTool/Area: ${topic}\nRating: ${rating}/5\nReply Email: ${email || "N/A"}\n\nFeedback:\n${message}`
       : `Name: ${name}\nEmail: ${email}\nSubject: ${topic}\n\nMessage:\n${message}`;
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setErrorMsg(null);
     if (!message.trim()) return;
-    setSubmitted(true);
-    const subject = encodeURIComponent(`[${SITE_CONFIG.name} ${mode === "feedback" ? "Feedback" : "Contact"}] ${topic}`);
-    const body = encodeURIComponent(formattedBody);
-    window.location.href = `mailto:${SITE_CONFIG.contactEmail}?subject=${subject}&body=${body}`;
+
+    if (botcheck) {
+      setSubmitted(true);
+      return;
+    }
+
+    const key = SITE_CONFIG.web3FormsAccessKey;
+    const hasWeb3Key = key && !key.startsWith("YAHAN_");
+
+    if (!hasWeb3Key) {
+      const subject = encodeURIComponent(`[${SITE_CONFIG.name}] ${topic}`);
+      const body = encodeURIComponent(formattedBody);
+      window.location.href = `mailto:${SITE_CONFIG.contactEmail}?subject=${subject}&body=${body}`;
+      setSubmitted(true);
+      return;
+    }
+
+    setSending(true);
+    try {
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: key,
+          from_name: `${SITE_CONFIG.name} Website`,
+          subject: `[${SITE_CONFIG.name} ${mode === "feedback" ? "Feedback" : "Contact"}] ${topic}`,
+          name: name || "Anonymous",
+          email: email || "no-reply@formshield.local",
+          topic,
+          rating: mode === "feedback" ? `${rating}/5` : undefined,
+          message,
+          botcheck: false,
+        }),
+      });
+
+      const data = (await res.json()) as { success?: boolean; message?: string };
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "Could not send message right now.");
+      }
+
+      setSubmitted(true);
+      setName("");
+      setEmail("");
+      setMessage("");
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? `${err.message} You can also email ${SITE_CONFIG.contactEmail} directly.`
+          : "Submission failed. Please try copying the message."
+      );
+    } finally {
+      setSending(false);
+    }
   }
 
   async function handleCopy() {
@@ -42,6 +99,16 @@ export function FeedbackClient({ mode }: Props) {
       onSubmit={handleSubmit}
       className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
     >
+      <input
+        type="checkbox"
+        checked={botcheck}
+        onChange={(e) => setBotcheck(e.target.checked)}
+        className="hidden"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+      />
+
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className="mb-1 block text-xs font-semibold text-slate-700">Your Name</label>
@@ -141,13 +208,21 @@ export function FeedbackClient({ mode }: Props) {
         />
       </div>
 
+      {errorMsg && (
+        <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{errorMsg}</span>
+        </div>
+      )}
+
       <div className="flex flex-wrap gap-3">
         <button
           type="submit"
-          className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700"
+          disabled={sending}
+          className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
         >
           <Send className="h-4 w-4" />
-          Send via Email App
+          {sending ? "Sending..." : mode === "feedback" ? "Submit Feedback" : "Send Message"}
         </button>
         <button
           type="button"
@@ -162,8 +237,7 @@ export function FeedbackClient({ mode }: Props) {
       {submitted && (
         <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900">
           <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-          Email draft opened! If your mail app didn&apos;t open, click &ldquo;Copy Message&rdquo; and email{" "}
-          <strong>{SITE_CONFIG.contactEmail}</strong>.
+          Thank you! Your message has been sent directly to FormShield support.
         </div>
       )}
     </form>
